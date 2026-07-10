@@ -35,7 +35,7 @@ EXCEL_COLUMN_MAP = [
     ('rca', 'RCA'),
     ('after_sales_cost', '售后成本'),
     ('charge_details', '收费明细'),
-    (None, None),
+    (None, 'ShippingInformation'),  # blank column
     ('ship_date', '寄货时间'),
     ('customer_return_required', '是否需客户寄回'),
     ('shipped_item_name', '寄货品名'),
