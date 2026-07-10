@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>确认删除</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 20px; background: #f5f5f5; }
+        .container { max-width: 500px; margin: 0 auto; margin-top: 100px; }
+        .card { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); padding: 30px; text-align: center; }
+        .card h1 { color: #dc3545; margin-bottom: 20px; font-size: 24px; }
+        .warning-icon { font-size: 48px; margin-bottom: 20px; color: #dc3545; }
+        .info-text { color: #666; margin-bottom: 25px; line-height: 1.6; }
+        .record-info { background: #f8f9fa; padding: 15px; border-radius: 6px; margin-bottom: 25px; }
+        .record-info p { margin: 5px 0; color: #333; }
+        .btn { padding: 10px 24px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; text-decoration: none; display: inline-block; margin: 0 10px; }
+        .btn-danger { background: #dc3545; color: white; }
+        .btn-secondary { background: #6c757d; color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="warning-icon">⚠️</div>
+            <h1>确认删除</h1>
+            <p class="info-text">您确定要删除这条售后记录吗？此操作无法撤销。</p>
+            <div class="record-info">
+                <p><strong>售后编号:</strong> {{ object.after_sales_no }}</p>
+                <p><strong>货物品名及型号:</strong> {{ object.product_name_model|default:'未填写' }}</p>
+                <p><strong>用户名称:</strong> {{ object.user_name|default:'未填写' }}</p>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">确认删除</button>
+                <a href="{% url 'aftersales:list' %}" class="btn btn-secondary">取消</a>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
