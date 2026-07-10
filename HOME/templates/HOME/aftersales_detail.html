@@ -1,197 +1,239 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>售后记录详情</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 20px; background: #f5f5f5; }
-        .container { max-width: 900px; margin: 0 auto; }
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding: 15px; background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
-        .header h1 { color: #333; }
-        .btn { padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; text-decoration: none; display: inline-block; }
-        .btn-primary { background: #007bff; color: white; }
-        .btn-danger { background: #dc3545; color: white; }
-        .btn-secondary { background: #6c757d; color: white; }
-        .card { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); padding: 20px; margin-bottom: 20px; }
-        .card-title { font-size: 18px; font-weight: 600; color: #333; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #007bff; }
-        .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
-        .info-item { display: flex; flex-direction: column; }
-        .info-label { font-size: 13px; color: #888; margin-bottom: 4px; }
-        .info-value { font-size: 14px; color: #333; }
-        .info-value.boolean-true { color: #28a745; font-weight: 500; }
-        .info-value.boolean-false { color: #dc3545; font-weight: 500; }
-        .info-value.textarea { white-space: pre-wrap; line-height: 1.5; }
-        .status-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 13px; }
-        .status-resolved { background: #d4edda; color: #155724; }
-        .status-unresolved { background: #f8d7da; color: #721c24; }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h1>售后记录详情</h1>
+{% extends 'HOME/base.html' %}
+
+{% block title %}售后记录详情 - 售后管理系统{% endblock %}
+
+{% block content %}
+    <div class="mb-6">
+        <div class="flex items-center justify-between">
             <div>
-                <a href="{% url 'aftersales:list' %}" class="btn btn-secondary">返回列表</a>
-                <a href="{% url 'aftersales:update' object.pk %}" class="btn btn-primary">编辑</a>
-                <a href="{% url 'aftersales:delete' object.pk %}" class="btn btn-danger">删除</a>
+                <h2 class="text-2xl font-bold text-gray-800">售后记录详情</h2>
+                <nav class="breadcrumb mt-2">
+                    <a href="{% url 'aftersales:list' %}">售后记录</a>
+                    <span class="text-gray-400">/</span>
+                    <span class="breadcrumb-item active">{{ object.after_sales_no }}</span>
+                </nav>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="{% url 'aftersales:list' %}" class="btn btn-secondary">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    返回列表
+                </a>
+                <a href="{% url 'aftersales:update' object.pk %}" class="btn btn-primary">
+                    <i class="fa-solid fa-pencil"></i>
+                    编辑
+                </a>
+                <a href="{% url 'aftersales:delete' object.pk %}" class="btn btn-danger">
+                    <i class="fa-solid fa-trash"></i>
+                    删除
+                </a>
             </div>
         </div>
+    </div>
 
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="card">
-            <div class="card-title">基本信息</div>
-            <div class="info-grid">
-                <div class="info-item">
-                    <span class="info-label">售后编号</span>
-                    <span class="info-value">{{ object.after_sales_no }}</span>
-                </div>
-                <div class="info-item">
-                    <span class="info-label">NO.</span>
-                    <span class="info-value">{{ object.no|default:'' }}</span>
-                </div>
-                <div class="info-item">
-                    <span class="info-label">用户名称</span>
-                    <span class="info-value">{{ object.user_name|default:'' }}</span>
-                </div>
-                <div class="info-item">
-                    <span class="info-label">售后类型</span>
-                    <span class="info-value">{{ object.after_sales_type|default:'' }}</span>
-                </div>
-                <div class="info-item">
-                    <span class="info-label">项目现场</span>
-                    <span class="info-value">{{ object.project_site|default:'' }}</span>
-                </div>
-                <div class="info-item">
-                    <span class="info-label">是否解决</span>
-                    <span class="info-value"><span class="status-badge {% if object.resolved %}status-resolved{% else %}status-unresolved{% endif %}">{{ object.resolved|yesno:'已解决,未解决' }}</span></span>
-                </div>
+            <div class="card-header">
+                <h3 class="card-title flex items-center gap-2">
+                    <i class="fa-solid fa-user-circle text-primary-500"></i>
+                    基本信息
+                </h3>
             </div>
-        </div>
-
-        <div class="card">
-            <div class="card-title">产品信息</div>
-            <div class="info-grid">
-                <div class="info-item">
-                    <span class="info-label">货物品名及型号</span>
-                    <span class="info-value">{{ object.product_name_model|default:'' }}</span>
-                </div>
-                <div class="info-item">
-                    <span class="info-label">SN</span>
-                    <span class="info-value">{{ object.sn|default:'' }}</span>
-                </div>
-                <div class="info-item">
-                    <span class="info-label">PN</span>
-                    <span class="info-value">{{ object.pn|default:'' }}</span>
-                </div>
-                <div class="info-item">
-                    <span class="info-label">设备编号</span>
-                    <span class="info-value">{{ object.equipment_no|default:'' }}</span>
-                </div>
-                <div class="info-item">
-                    <span class="info-label">是否过保</span>
-                    <span class="info-value {% if object.out_of_warranty %}boolean-true{% else %}boolean-false{% endif %}">{{ object.out_of_warranty|yesno:'是,否' }}</span>
-                </div>
-            </div>
-        </div>
-
-        <div class="card">
-            <div class="card-title">时间信息</div>
-            <div class="info-grid">
-                <div class="info-item">
-                    <span class="info-label">退货时间</span>
-                    <span class="info-value">{{ object.return_date|default:'' }}</span>
-                </div>
-                <div class="info-item">
-                    <span class="info-label">发货时间（原件）</span>
-                    <span class="info-value">{{ object.original_ship_date|default:'' }}</span>
-                </div>
-                <div class="info-item">
-                    <span class="info-label">寄货时间</span>
-                    <span class="info-value">{{ object.ship_date|default:'' }}</span>
+            <div class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500 mb-1">售后编号</label>
+                        <p class="text-gray-800 font-semibold">{{ object.after_sales_no }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500 mb-1">NO.</label>
+                        <p class="text-gray-800">{{ object.no|default:'-' }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500 mb-1">用户名称</label>
+                        <p class="text-gray-800">{{ object.user_name|default:'-' }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500 mb-1">售后类型</label>
+                        <p class="text-gray-800">{{ object.after_sales_type|default:'-' }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500 mb-1">项目现场</label>
+                        <p class="text-gray-800">{{ object.project_site|default:'-' }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500 mb-1">是否解决</label>
+                        <span class="status-badge {% if object.resolved %}status-resolved{% else %}status-unresolved{% endif %}">
+                            {{ object.resolved|yesno:'已解决,未解决' }}
+                        </span>
+                    </div>
                 </div>
             </div>
         </div>
 
         <div class="card">
-            <div class="card-title">退货与RCA</div>
-            <div class="info-grid" style="grid-template-columns: 1fr;">
-                <div class="info-item">
-                    <span class="info-label">退货原因描述</span>
-                    <span class="info-value textarea">{{ object.return_reason_description|default:'' }}</span>
-                </div>
-                <div class="info-item">
-                    <span class="info-label">RCA</span>
-                    <span class="info-value textarea">{{ object.rca|default:'' }}</span>
+            <div class="card-header">
+                <h3 class="card-title flex items-center gap-2">
+                    <i class="fa-solid fa-box text-primary-500"></i>
+                    产品信息
+                </h3>
+            </div>
+            <div class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500 mb-1">货物品名及型号</label>
+                        <p class="text-gray-800">{{ object.product_name_model|default:'-' }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500 mb-1">SN</label>
+                        <p class="text-gray-800 font-mono">{{ object.sn|default:'-' }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500 mb-1">PN</label>
+                        <p class="text-gray-800 font-mono">{{ object.pn|default:'-' }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500 mb-1">设备编号</label>
+                        <p class="text-gray-800">{{ object.equipment_no|default:'-' }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500 mb-1">是否过保</label>
+                        <span class="status-badge {% if object.out_of_warranty %}status-pending{% else %}status-resolved{% endif %}">
+                            {{ object.out_of_warranty|yesno:'已过保,在保' }}
+                        </span>
+                    </div>
                 </div>
             </div>
         </div>
 
         <div class="card">
-            <div class="card-title">寄货信息</div>
-            <div class="info-grid">
-                <div class="info-item">
-                    <span class="info-label">寄货品名</span>
-                    <span class="info-value">{{ object.shipped_item_name|default:'' }}</span>
-                </div>
-                <div class="info-item">
-                    <span class="info-label">R_SN</span>
-                    <span class="info-value">{{ object.r_sn|default:'' }}</span>
-                </div>
-                <div class="info-item">
-                    <span class="info-label">R_PN</span>
-                    <span class="info-value">{{ object.r_pn|default:'' }}</span>
-                </div>
-                <div class="info-item">
-                    <span class="info-label">是否需客户寄回</span>
-                    <span class="info-value {% if object.customer_return_required %}boolean-true{% else %}boolean-false{% endif %}">{{ object.customer_return_required|yesno:'是,否' }}</span>
-                </div>
-                <div class="info-item">
-                    <span class="info-label">出库单号</span>
-                    <span class="info-value">{{ object.outbound_order_no|default:'' }}</span>
-                </div>
-                <div class="info-item">
-                    <span class="info-label">运单号</span>
-                    <span class="info-value">{{ object.tracking_no|default:'' }}</span>
-                </div>
-                <div class="info-item">
-                    <span class="info-label">拿货仓库</span>
-                    <span class="info-value">{{ object.source_warehouse|default:'' }}</span>
-                </div>
+            <div class="card-header">
+                <h3 class="card-title flex items-center gap-2">
+                    <i class="fa-solid fa-clock text-primary-500"></i>
+                    时间信息
+                </h3>
             </div>
-            <div class="info-item" style="margin-top: 15px;">
-                <span class="info-label">寄货信息</span>
-                <span class="info-value textarea">{{ object.shipping_info|default:'' }}</span>
-            </div>
-        </div>
-
-        <div class="card">
-            <div class="card-title">费用信息</div>
-            <div class="info-grid">
-                <div class="info-item">
-                    <span class="info-label">售后成本</span>
-                    <span class="info-value">{{ object.after_sales_cost|default:'' }}</span>
-                </div>
-                <div class="info-item">
-                    <span class="info-label">收费明细</span>
-                    <span class="info-value textarea">{{ object.charge_details|default:'' }}</span>
+            <div class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500 mb-1">退货时间</label>
+                        <p class="text-gray-800">{{ object.return_date|default:'-' }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500 mb-1">发货时间（原件）</label>
+                        <p class="text-gray-800">{{ object.original_ship_date|default:'-' }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500 mb-1">寄货时间</label>
+                        <p class="text-gray-800">{{ object.ship_date|default:'-' }}</p>
+                    </div>
                 </div>
             </div>
         </div>
 
         <div class="card">
-            <div class="card-title">审计信息</div>
-            <div class="info-grid">
-                <div class="info-item">
-                    <span class="info-label">创建时间</span>
-                    <span class="info-value">{{ object.created_at|date:'Y-m-d H:i:s' }}</span>
+            <div class="card-header">
+                <h3 class="card-title flex items-center gap-2">
+                    <i class="fa-solid fa-truck text-primary-500"></i>
+                    寄货信息
+                </h3>
+            </div>
+            <div class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500 mb-1">寄货品名</label>
+                        <p class="text-gray-800">{{ object.shipped_item_name|default:'-' }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500 mb-1">R_SN</label>
+                        <p class="text-gray-800 font-mono">{{ object.r_sn|default:'-' }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500 mb-1">R_PN</label>
+                        <p class="text-gray-800 font-mono">{{ object.r_pn|default:'-' }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500 mb-1">是否需客户寄回</label>
+                        <span class="status-badge {% if object.customer_return_required %}status-pending{% else %}status-resolved{% endif %}">
+                            {{ object.customer_return_required|yesno:'是,否' }}
+                        </span>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500 mb-1">出库单号</label>
+                        <p class="text-gray-800">{{ object.outbound_order_no|default:'-' }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500 mb-1">运单号</label>
+                        <p class="text-gray-800">{{ object.tracking_no|default:'-' }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500 mb-1">拿货仓库</label>
+                        <p class="text-gray-800">{{ object.source_warehouse|default:'-' }}</p>
+                    </div>
                 </div>
-                <div class="info-item">
-                    <span class="info-label">更新时间</span>
-                    <span class="info-value">{{ object.updated_at|date:'Y-m-d H:i:s' }}</span>
+                <div>
+                    <label class="block text-sm font-medium text-gray-500 mb-1">寄货信息</label>
+                    <p class="text-gray-800 whitespace-pre-wrap bg-gray-50 p-3 rounded-lg">{{ object.shipping_info|default:'-' }}</p>
                 </div>
             </div>
         </div>
     </div>
-</body>
-</html>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title flex items-center gap-2">
+                    <i class="fa-solid fa-file-text text-primary-500"></i>
+                    退货与RCA
+                </h3>
+            </div>
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-500 mb-2">退货原因描述</label>
+                    <p class="text-gray-800 whitespace-pre-wrap bg-gray-50 p-4 rounded-lg min-h-[100px]">{{ object.return_reason_description|default:'-' }}</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-500 mb-2">RCA</label>
+                    <p class="text-gray-800 whitespace-pre-wrap bg-gray-50 p-4 rounded-lg min-h-[100px]">{{ object.rca|default:'-' }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title flex items-center gap-2">
+                    <i class="fa-solid fa-money-bill text-primary-500"></i>
+                    费用信息
+                </h3>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-500 mb-1">售后成本</label>
+                    <p class="text-gray-800 font-semibold">{{ object.after_sales_cost|default:'-' }}</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-500 mb-2">收费明细</label>
+                    <p class="text-gray-800 whitespace-pre-wrap bg-gray-50 p-4 rounded-lg min-h-[100px]">{{ object.charge_details|default:'-' }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-6">
+        <div class="card-header">
+            <h3 class="card-title flex items-center gap-2">
+                <i class="fa-solid fa-history text-primary-500"></i>
+                审计信息
+            </h3>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-500 mb-1">创建时间</label>
+                <p class="text-gray-800">{{ object.created_at|date:'Y-m-d H:i:s' }}</p>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-500 mb-1">更新时间</label>
+                <p class="text-gray-800">{{ object.updated_at|date:'Y-m-d H:i:s' }}</p>
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,6 +1,5 @@
 from django.db import models
 
-
 class AfterSalesRecord(models.Model):
     """
     After‑Sales Record Model

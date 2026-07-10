@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}售后管理系统{% endblock %}</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+    
+    <script defer src="https://unpkg.com/alpinejs@3.14.1/dist/cdn.min.js"></script>
+    
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            300: '#93c5fd',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        },
+                        success: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            300: '#86efac',
+                            400: '#4ade80',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        },
+                        warning: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            200: '#fde68a',
+                            300: '#fcd34d',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309',
+                            800: '#92400e',
+                            900: '#78350f',
+                        },
+                        danger: {
+                            50: '#fef2f2',
+                            100: '#fee2e2',
+                            200: '#fecaca',
+                            300: '#fca5a5',
+                            400: '#f87171',
+                            500: '#ef4444',
+                            600: '#dc2626',
+                            700: '#b91c1c',
+                            800: '#991b1b',
+                            900: '#7f1d1d',
+                        },
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'soft': '0 2px 15px -3px rgba(0, 0, 0, 0.07), 0 10px 20px -2px rgba(0, 0, 0, 0.04)',
+                        'card': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
+                        'hover': '0 10px 40px -5px rgba(0, 0, 0, 0.1)',
+                    },
+                },
+            }
+        }
+    </script>
+
+    <style type="text/tailwindcss">
+        @layer components {
+            .btn {
+                @apply inline-flex items-center justify-center gap-2 px-4 py-2 font-medium text-sm rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
+            }
+            
+            .btn-primary {
+                @apply bg-primary-600 text-white hover:bg-primary-700 focus:ring-primary-500 shadow-sm hover:shadow-md;
+            }
+            
+            .btn-secondary {
+                @apply bg-gray-100 text-gray-700 hover:bg-gray-200 focus:ring-gray-500;
+            }
+            
+            .btn-success {
+                @apply bg-success-600 text-white hover:bg-success-700 focus:ring-success-500 shadow-sm hover:shadow-md;
+            }
+            
+            .btn-warning {
+                @apply bg-warning-500 text-white hover:bg-warning-600 focus:ring-warning-500 shadow-sm hover:shadow-md;
+            }
+            
+            .btn-danger {
+                @apply bg-danger-600 text-white hover:bg-danger-700 focus:ring-danger-500 shadow-sm hover:shadow-md;
+            }
+            
+            .btn-outline {
+                @apply border border-gray-300 text-gray-700 hover:bg-gray-50 focus:ring-gray-500;
+            }
+            
+            .card {
+                @apply bg-white rounded-xl shadow-card p-6 transition-shadow duration-300 hover:shadow-hover;
+            }
+            
+            .card-header {
+                @apply flex items-center justify-between pb-4 mb-4 border-b border-gray-100;
+            }
+            
+            .card-title {
+                @apply text-lg font-semibold text-gray-800;
+            }
+            
+            .form-input {
+                @apply w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200;
+            }
+            
+            .form-textarea {
+                @apply w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 resize-vertical;
+            }
+            
+            .form-select {
+                @apply w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200;
+            }
+            
+            .form-checkbox {
+                @apply w-4 h-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500;
+            }
+            
+            .status-badge {
+                @apply inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium;
+            }
+            
+            .status-resolved {
+                @apply bg-success-100 text-success-700;
+            }
+            
+            .status-unresolved {
+                @apply bg-danger-100 text-danger-700;
+            }
+            
+            .status-pending {
+                @apply bg-warning-100 text-warning-700;
+            }
+            
+            .table-container {
+                @apply bg-white rounded-xl shadow-card overflow-hidden;
+            }
+            
+            .data-table {
+                @apply w-full text-sm;
+            }
+            
+            .data-table thead {
+                @apply bg-gray-50;
+            }
+            
+            .data-table th {
+                @apply px-6 py-3 text-left font-semibold text-gray-600 uppercase tracking-wider;
+            }
+            
+            .data-table td {
+                @apply px-6 py-4 text-gray-700 border-b border-gray-100;
+            }
+            
+            .data-table tbody tr:hover {
+                @apply bg-gray-50;
+            }
+            
+            .pagination {
+                @apply flex items-center justify-center gap-2 py-4;
+            }
+            
+            .pagination a {
+                @apply px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 transition-colors duration-200;
+            }
+            
+            .pagination a.active {
+                @apply bg-primary-600 text-white hover:bg-primary-700;
+            }
+            
+            .alert {
+                @apply p-4 rounded-lg border;
+            }
+            
+            .alert-success {
+                @apply bg-success-50 border-success-200 text-success-700;
+            }
+            
+            .alert-error {
+                @apply bg-danger-50 border-danger-200 text-danger-700;
+            }
+            
+            .alert-warning {
+                @apply bg-warning-50 border-warning-200 text-warning-700;
+            }
+            
+            .breadcrumb {
+                @apply flex items-center gap-2 text-sm text-gray-500;
+            }
+            
+            .breadcrumb a {
+                @apply hover:text-primary-600 transition-colors;
+            }
+            
+            .breadcrumb-item.active {
+                @apply text-gray-800 font-medium;
+            }
+            
+            .badge {
+                @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-medium;
+            }
+        }
+        
+        @layer utilities {
+            .text-balance {
+                text-wrap: balance;
+            }
+        }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-gray-50 text-gray-800 min-h-screen">
+    <div class="min-h-screen flex flex-col">
+        <header class="bg-white shadow-sm sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-primary-600 rounded-lg flex items-center justify-center">
+                            <i class="fa-solid fa-wrench text-white"></i>
+                        </div>
+                        <h1 class="text-xl font-bold text-gray-800">售后管理系统</h1>
+                    </div>
+                    
+                    <nav class="flex items-center gap-4">
+                        <a href="{% url 'aftersales:list' %}" class="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:text-primary-600 hover:bg-primary-50 transition-colors">
+                            <i class="fa-solid fa-list"></i>
+                            <span class="hidden sm:inline">记录列表</span>
+                        </a>
+                        <a href="{% url 'aftersales:create' %}" class="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:text-primary-600 hover:bg-primary-50 transition-colors">
+                            <i class="fa-solid fa-plus"></i>
+                            <span class="hidden sm:inline">新建记录</span>
+                        </a>
+                        <a href="{% url 'aftersales:import' %}" class="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:text-primary-600 hover:bg-primary-50 transition-colors">
+                            <i class="fa-solid fa-file-import"></i>
+                            <span class="hidden sm:inline">导入Excel</span>
+                        </a>
+                        <a href="{% url 'aftersales:export' %}" class="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:text-primary-600 hover:bg-primary-50 transition-colors">
+                            <i class="fa-solid fa-file-export"></i>
+                            <span class="hidden sm:inline">导出Excel</span>
+                        </a>
+                    </nav>
+
+                    <div class="flex items-center gap-3">
+                        <div class="hidden sm:flex items-center gap-2 text-sm text-gray-600">
+                            <i class="fa-solid fa-user-circle"></i>
+                            <span>{{ user.username }}</span>
+                        </div>
+                        <form method="post" action="{% url 'admin:logout' %}" class="inline">
+                            {% csrf_token %}
+                            <button type="submit" class="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:text-danger-600 hover:bg-danger-50 transition-colors">
+                                <i class="fa-solid fa-right-from-bracket"></i>
+                                <span class="hidden sm:inline">退出</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                {% if messages %}
+                <div class="space-y-3 mb-6">
+                    {% for message in messages %}
+                    <div class="alert {% if message.tags == 'success' %}alert-success{% elif message.tags == 'error' %}alert-error{% elif message.tags == 'warning' %}alert-warning{% else %}alert-success{% endif %}">
+                        <div class="flex items-center gap-2">
+                            {% if message.tags == 'success' %}
+                            <i class="fa-solid fa-check-circle"></i>
+                            {% elif message.tags == 'error' %}
+                            <i class="fa-solid fa-times-circle"></i>
+                            {% elif message.tags == 'warning' %}
+                            <i class="fa-solid fa-exclamation-triangle"></i>
+                            {% endif %}
+                            {{ message }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+
+        <footer class="bg-white border-t border-gray-100 py-4">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between text-sm text-gray-500">
+                    <p>© 2026 售后管理系统</p>
+                    <p>版本 1.0.0</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

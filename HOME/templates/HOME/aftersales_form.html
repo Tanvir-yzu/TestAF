@@ -1,180 +1,210 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% if form.instance.pk %}编辑售后记录{% else %}新建售后记录{% endif %}</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 20px; background: #f5f5f5; }
-        .container { max-width: 900px; margin: 0 auto; }
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding: 15px; background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
-        .header h1 { color: #333; }
-        .btn { padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; text-decoration: none; display: inline-block; }
-        .btn-primary { background: #007bff; color: white; }
-        .btn-secondary { background: #6c757d; color: white; }
-        .card { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); padding: 20px; margin-bottom: 20px; }
-        .card-title { font-size: 16px; font-weight: 600; color: #333; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #007bff; }
-        .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
-        .form-item { display: flex; flex-direction: column; }
-        .form-item label { font-size: 14px; color: #555; margin-bottom: 5px; font-weight: 500; }
-        .form-item input, .form-item select, .form-item textarea { padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; }
-        .form-item textarea { min-height: 80px; resize: vertical; }
-        .form-item input:focus, .form-item select:focus, .form-item textarea:focus { outline: none; border-color: #007bff; box-shadow: 0 0 0 2px rgba(0,123,255,0.1); }
-        .form-item.checkbox { flex-direction: row; align-items: center; gap: 10px; }
-        .form-item.checkbox input { width: auto; }
-        .form-item.full-width { grid-column: span 2; }
-        .error-message { color: #dc3545; font-size: 12px; margin-top: 4px; }
-        .required::after { content: '*'; color: #dc3545; margin-left: 4px; }
-        .form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; padding-top: 15px; border-top: 1px solid #eee; }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h1>{% if form.instance.pk %}编辑售后记录{% else %}新建售后记录{% endif %}</h1>
-            <a href="{% url 'aftersales:list' %}" class="btn btn-secondary">返回列表</a>
-        </div>
+{% extends 'HOME/base.html' %}
 
-        <div class="card">
-            <form method="post" enctype="multipart/form-data">
-                {% csrf_token %}
-                
-                <div class="card-title">基本信息</div>
-                <div class="form-grid">
-                    <div class="form-item">
-                        <label class="required">{{ form.after_sales_no.label }}</label>
-                        {{ form.after_sales_no }}
-                        {% if form.after_sales_no.errors %}<div class="error-message">{{ form.after_sales_no.errors.0 }}</div>{% endif %}
-                    </div>
-                    <div class="form-item">
-                        <label>{{ form.no.label }}</label>
-                        {{ form.no }}
-                    </div>
-                    <div class="form-item">
-                        <label>{{ form.user_name.label }}</label>
-                        {{ form.user_name }}
-                    </div>
-                    <div class="form-item">
-                        <label>{{ form.after_sales_type.label }}</label>
-                        {{ form.after_sales_type }}
-                    </div>
-                    <div class="form-item">
-                        <label>{{ form.project_site.label }}</label>
-                        {{ form.project_site }}
-                    </div>
-                </div>
+{% block title %}{% if form.instance.pk %}编辑售后记录{% else %}新建售后记录{% endif %} - 售后管理系统{% endblock %}
 
-                <div class="card-title">产品信息</div>
-                <div class="form-grid">
-                    <div class="form-item">
-                        <label>{{ form.product_name_model.label }}</label>
-                        {{ form.product_name_model }}
-                    </div>
-                    <div class="form-item">
-                        <label>{{ form.sn.label }}</label>
-                        {{ form.sn }}
-                    </div>
-                    <div class="form-item">
-                        <label>{{ form.pn.label }}</label>
-                        {{ form.pn }}
-                    </div>
-                    <div class="form-item">
-                        <label>{{ form.equipment_no.label }}</label>
-                        {{ form.equipment_no }}
-                    </div>
-                </div>
-
-                <div class="card-title">状态与时间</div>
-                <div class="form-grid">
-                    <div class="form-item checkbox">
-                        <label>{{ form.resolved.label }}</label>
-                        {{ form.resolved }}
-                    </div>
-                    <div class="form-item checkbox">
-                        <label>{{ form.out_of_warranty.label }}</label>
-                        {{ form.out_of_warranty }}
-                    </div>
-                    <div class="form-item">
-                        <label>{{ form.return_date.label }}</label>
-                        {{ form.return_date }}
-                    </div>
-                    <div class="form-item">
-                        <label>{{ form.original_ship_date.label }}</label>
-                        {{ form.original_ship_date }}
-                    </div>
-                    <div class="form-item">
-                        <label>{{ form.ship_date.label }}</label>
-                        {{ form.ship_date }}
-                    </div>
-                </div>
-
-                <div class="card-title">退货与RCA</div>
-                <div class="form-grid">
-                    <div class="form-item full-width">
-                        <label>{{ form.return_reason_description.label }}</label>
-                        {{ form.return_reason_description }}
-                    </div>
-                    <div class="form-item full-width">
-                        <label>{{ form.rca.label }}</label>
-                        {{ form.rca }}
-                    </div>
-                </div>
-
-                <div class="card-title">寄货信息</div>
-                <div class="form-grid">
-                    <div class="form-item">
-                        <label>{{ form.shipped_item_name.label }}</label>
-                        {{ form.shipped_item_name }}
-                    </div>
-                    <div class="form-item">
-                        <label>{{ form.r_sn.label }}</label>
-                        {{ form.r_sn }}
-                    </div>
-                    <div class="form-item">
-                        <label>{{ form.r_pn.label }}</label>
-                        {{ form.r_pn }}
-                    </div>
-                    <div class="form-item checkbox">
-                        <label>{{ form.customer_return_required.label }}</label>
-                        {{ form.customer_return_required }}
-                    </div>
-                    <div class="form-item">
-                        <label>{{ form.outbound_order_no.label }}</label>
-                        {{ form.outbound_order_no }}
-                    </div>
-                    <div class="form-item">
-                        <label>{{ form.tracking_no.label }}</label>
-                        {{ form.tracking_no }}
-                    </div>
-                    <div class="form-item">
-                        <label>{{ form.source_warehouse.label }}</label>
-                        {{ form.source_warehouse }}
-                    </div>
-                    <div class="form-item full-width">
-                        <label>{{ form.shipping_info.label }}</label>
-                        {{ form.shipping_info }}
-                    </div>
-                </div>
-
-                <div class="card-title">费用信息</div>
-                <div class="form-grid">
-                    <div class="form-item">
-                        <label>{{ form.after_sales_cost.label }}</label>
-                        {{ form.after_sales_cost }}
-                    </div>
-                    <div class="form-item full-width">
-                        <label>{{ form.charge_details.label }}</label>
-                        {{ form.charge_details }}
-                    </div>
-                </div>
-
-                <div class="form-actions">
-                    <button type="submit" class="btn btn-primary">保存</button>
-                    <a href="{% url 'aftersales:list' %}" class="btn btn-secondary">取消</a>
-                </div>
-            </form>
+{% block content %}
+    <div class="mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <h2 class="text-2xl font-bold text-gray-800">{% if form.instance.pk %}编辑售后记录{% else %}新建售后记录{% endif %}</h2>
+                <nav class="breadcrumb mt-2">
+                    <a href="{% url 'aftersales:list' %}">售后记录</a>
+                    <span class="text-gray-400">/</span>
+                    <span class="breadcrumb-item active">{% if form.instance.pk %}编辑{% else %}新建{% endif %}</span>
+                </nav>
+            </div>
+            <a href="{% url 'aftersales:list' %}" class="btn btn-secondary w-full sm:w-auto">
+                <i class="fa-solid fa-arrow-left"></i>
+                返回列表
+            </a>
         </div>
     </div>
-</body>
-</html>
+
+    <div class="card max-w-4xl mx-auto">
+        <div class="card-header">
+            <h3 class="card-title flex items-center gap-2">
+                <i class="fa-solid fa-file-pen text-primary-500"></i>
+                {% if form.instance.pk %}编辑售后记录{% else %}新建售后记录{% endif %}
+            </h3>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" class="space-y-8">
+            {% csrf_token %}
+
+            <div class="space-y-4">
+                <h3 class="text-lg font-semibold text-gray-800 flex items-center gap-2 pb-3 border-b border-gray-100">
+                    <i class="fa-solid fa-user-circle text-primary-500"></i>
+                    基本信息
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">
+                            {{ form.after_sales_no.label }}
+                            <span class="text-danger-600 ml-1">*</span>
+                        </label>
+                        <input type="text" name="{{ form.after_sales_no.name }}" value="{{ form.after_sales_no.value|default:'' }}" class="form-input {% if form.after_sales_no.errors %}border-danger-300 focus:ring-danger-500{% endif %}" required>
+                        {% if form.after_sales_no.errors %}
+                        <p class="text-danger-600 text-sm mt-1.5">{{ form.after_sales_no.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ form.no.label }}</label>
+                        <input type="text" name="{{ form.no.name }}" value="{{ form.no.value|default:'' }}" class="form-input">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ form.user_name.label }}</label>
+                        <input type="text" name="{{ form.user_name.name }}" value="{{ form.user_name.value|default:'' }}" class="form-input">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ form.after_sales_type.label }}</label>
+                        <input type="text" name="{{ form.after_sales_type.name }}" value="{{ form.after_sales_type.value|default:'' }}" class="form-input">
+                    </div>
+                    <div class="lg:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ form.project_site.label }}</label>
+                        <input type="text" name="{{ form.project_site.name }}" value="{{ form.project_site.value|default:'' }}" class="form-input">
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <h3 class="text-lg font-semibold text-gray-800 flex items-center gap-2 pb-3 border-b border-gray-100">
+                    <i class="fa-solid fa-box text-primary-500"></i>
+                    产品信息
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ form.product_name_model.label }}</label>
+                        <input type="text" name="{{ form.product_name_model.name }}" value="{{ form.product_name_model.value|default:'' }}" class="form-input">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ form.sn.label }}</label>
+                        <input type="text" name="{{ form.sn.name }}" value="{{ form.sn.value|default:'' }}" class="form-input font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ form.pn.label }}</label>
+                        <input type="text" name="{{ form.pn.name }}" value="{{ form.pn.value|default:'' }}" class="form-input font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ form.equipment_no.label }}</label>
+                        <input type="text" name="{{ form.equipment_no.name }}" value="{{ form.equipment_no.value|default:'' }}" class="form-input">
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <h3 class="text-lg font-semibold text-gray-800 flex items-center gap-2 pb-3 border-b border-gray-100">
+                    <i class="fa-solid fa-clock text-primary-500"></i>
+                    状态与时间
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+                    <div class="flex items-start gap-3 pt-3">
+                        <input type="checkbox" name="{{ form.resolved.name }}" id="id_resolved" {% if form.resolved.value %}checked{% endif %} class="form-checkbox mt-0.5">
+                        <label for="id_resolved" class="text-sm font-medium text-gray-700">{{ form.resolved.label }}</label>
+                    </div>
+                    <div class="flex items-start gap-3 pt-3">
+                        <input type="checkbox" name="{{ form.out_of_warranty.name }}" id="id_out_of_warranty" {% if form.out_of_warranty.value %}checked{% endif %} class="form-checkbox mt-0.5">
+                        <label for="id_out_of_warranty" class="text-sm font-medium text-gray-700">{{ form.out_of_warranty.label }}</label>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ form.return_date.label }}</label>
+                        <input type="date" name="{{ form.return_date.name }}" value="{{ form.return_date.value|default:'' }}" class="form-input">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ form.original_ship_date.label }}</label>
+                        <input type="date" name="{{ form.original_ship_date.name }}" value="{{ form.original_ship_date.value|default:'' }}" class="form-input">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ form.ship_date.label }}</label>
+                        <input type="date" name="{{ form.ship_date.name }}" value="{{ form.ship_date.value|default:'' }}" class="form-input">
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <h3 class="text-lg font-semibold text-gray-800 flex items-center gap-2 pb-3 border-b border-gray-100">
+                    <i class="fa-solid fa-file-text text-primary-500"></i>
+                    退货与RCA
+                </h3>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ form.return_reason_description.label }}</label>
+                        <textarea name="{{ form.return_reason_description.name }}" rows="4" class="form-textarea">{{ form.return_reason_description.value|default:'' }}</textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ form.rca.label }}</label>
+                        <textarea name="{{ form.rca.name }}" rows="4" class="form-textarea">{{ form.rca.value|default:'' }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <h3 class="text-lg font-semibold text-gray-800 flex items-center gap-2 pb-3 border-b border-gray-100">
+                    <i class="fa-solid fa-truck text-primary-500"></i>
+                    寄货信息
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ form.shipped_item_name.label }}</label>
+                        <input type="text" name="{{ form.shipped_item_name.name }}" value="{{ form.shipped_item_name.value|default:'' }}" class="form-input">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ form.r_sn.label }}</label>
+                        <input type="text" name="{{ form.r_sn.name }}" value="{{ form.r_sn.value|default:'' }}" class="form-input font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ form.r_pn.label }}</label>
+                        <input type="text" name="{{ form.r_pn.name }}" value="{{ form.r_pn.value|default:'' }}" class="form-input font-mono">
+                    </div>
+                    <div class="flex items-start gap-3 pt-3">
+                        <input type="checkbox" name="{{ form.customer_return_required.name }}" id="id_customer_return_required" {% if form.customer_return_required.value %}checked{% endif %} class="form-checkbox mt-0.5">
+                        <label for="id_customer_return_required" class="text-sm font-medium text-gray-700">{{ form.customer_return_required.label }}</label>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ form.outbound_order_no.label }}</label>
+                        <input type="text" name="{{ form.outbound_order_no.name }}" value="{{ form.outbound_order_no.value|default:'' }}" class="form-input">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ form.tracking_no.label }}</label>
+                        <input type="text" name="{{ form.tracking_no.name }}" value="{{ form.tracking_no.value|default:'' }}" class="form-input">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ form.source_warehouse.label }}</label>
+                        <input type="text" name="{{ form.source_warehouse.name }}" value="{{ form.source_warehouse.value|default:'' }}" class="form-input">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ form.shipping_info.label }}</label>
+                    <textarea name="{{ form.shipping_info.name }}" rows="3" class="form-textarea">{{ form.shipping_info.value|default:'' }}</textarea>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <h3 class="text-lg font-semibold text-gray-800 flex items-center gap-2 pb-3 border-b border-gray-100">
+                    <i class="fa-solid fa-money-bill text-primary-500"></i>
+                    费用信息
+                </h3>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ form.after_sales_cost.label }}</label>
+                        <input type="number" step="0.01" name="{{ form.after_sales_cost.name }}" value="{{ form.after_sales_cost.value|default:'' }}" class="form-input">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ form.charge_details.label }}</label>
+                        <textarea name="{{ form.charge_details.name }}" rows="3" class="form-textarea">{{ form.charge_details.value|default:'' }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pt-6 border-t border-gray-100">
+                <button type="submit" class="btn btn-primary w-full sm:w-auto">
+                    <i class="fa-solid fa-save"></i>
+                    保存
+                </button>
+                <a href="{% url 'aftersales:list' %}" class="btn btn-secondary w-full sm:w-auto">
+                    <i class="fa-solid fa-xmark"></i>
+                    取消
+                </a>
+            </div>
+        </form>
+    </div>
+{% endblock %}
